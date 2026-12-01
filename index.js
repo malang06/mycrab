@@ -16,7 +16,7 @@ app.get('/', (req,res) => {
 });
 
 // 뷰 엔진 설정
-app.set('veiw engin', 'ejs');
+app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
 
 // 정적 파일 서비스 설정
