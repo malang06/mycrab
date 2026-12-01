@@ -17,3 +17,4 @@ const connPool = mysql.createPool(dbConfig);
 
 // 모듈 내보내기
 module.exprots = connPool;
+
