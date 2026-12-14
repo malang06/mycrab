@@ -39,6 +39,7 @@ router.route('/list{/*page}') //선택적 파라메터로 page 받기
     let pageCount = 5; // 페이지 당 글의 수
     let totalPage = 0; // 전체 페이지 수
     let offset = 0; // 페이지의 시작 글 위
+    let name = req.session.name;
     // db 연결
     let dbConn = require('../db/dbConnect');
     try{
@@ -58,7 +59,7 @@ router.route('/list{/*page}') //선택적 파라메터로 page 받기
     try{
         let sql = `select idx, userid, title, reg_date, hit from board order by idx desc limit ${offset}, ${pageCount}`;
         let [rows] = await dbConn.query(sql);
-        return res.render('list', {rows: rows, page: page, totalPage: totalPage});
+        return res.render('list', {rows: rows, page: page, totalPage: totalPage, name: name});
     } catch(err) {
         console.error(`${page} 페이지 글 목록 조회 오류:`, err);
         return res.status(400).send('게시판 목록 조회 오류');
