@@ -34,13 +34,15 @@
             </tr>
         </table>
         <table>
+            <% if( row.userid == name ) { %>
             <tr>
                 <td width="50%"><a href="/board/edit/<%= row.idx %>">[수정]</a></td>
                 <td><a href="/board/del/<%= row.idx %>">[삭제]</a></td>
             </tr>
-            <tr>
-                <td colspan="2"><a href="/board/list">[목록]</a></td>
-            </tr>
+            <% } %>
+            <td width="33%">
+                <a href="/board/list/<%= page %>">[목록으로]</a>
+            </td>
         </table>
 </body>
 </html>

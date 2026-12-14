@@ -3,21 +3,24 @@ const express = require('express');
 // 라우터 생성
 const router = express.Router();
 // 라우팅 설정
+
+// 글 등록
 router.route('/write')
 .get((req,res)=>{
-    res.render('write');
+    res.render('write', { name: req.session.name });
 })
 .post(async(req,res) =>{
     // post data 얻기
-    const {userid, title, content} = req.body;
-    if( !userid || !title || !content) {
+    const {title, content} = req.body;
+    let name = req.session.name;
+    if( !title || !content) {
         return res.status(400).send('필수값이 입력되지 않았습니다.');
     }
     // mysql 모듈 불러오기
     const dbConn = require('../db/dbConnect');
     // 글 등록
     try{
-        let sql = `insert into board values(NULL, '${userid}', ('${title}'), '${content}', 0, now(), '')`;
+        let sql = `insert into board values(NULL, '${name}', ('${title}'), '${content}', 0, now(), '')`;
         let [results] = await dbConn.query(sql);
         console.log('글 등록 성공:', results);
         return res.render('write_res', {error:false});
@@ -61,31 +64,43 @@ router.route('/list{/*page}') //선택적 파라메터로 page 받기
         return res.status(400).send('게시판 목록 조회 오류');
     }
 });
+
+
+
 // 글 보기
 router.route('/view/:idx')
 .get(async (req, res)=>{
     let idx = req.params.idx;
+    let userid = req.session.userId;
+    let name = req.session.name;
     // db 연결
     let dbConn = require('../db/dbConnect');
-
     function nl2br(str){
         if( typeof str !== 'string') str;
         return str.replace(/\n/g, '<br>');
     }
 
-
     try{
         let sql = `select * from board where idx = ${idx}`;
         let [rows] = await dbConn.query(sql);
         if( rows.length === 0 ) return res.status(404).send('글이 존재하지 않습니다.');
+        let writer = rows[0].userid;
+        if( writer !== userid && writer !== name ) {
+            let hitSql = `update board set hit = hit + 1 where idx = ${idx}`;
+            await dbConn.query(hitSql);
+        }
+        
         // 줄바꿈 처리
         rows[0].content = nl2br(rows[0].content);
-        return res.render('view', { row: rows[0] });
+        return res.render('view', { row: rows[0], name: req.session.name });
     } catch(err) {
         console.error(`${idx} 글번호 조회 오류:`, err);
         return res.status(400).send('글 조회 오류');
     }
 });
+
+
+
 // 글 수정
 router.route('/edit/:idx')
 .get(async (req, res)=>{

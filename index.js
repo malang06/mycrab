@@ -13,8 +13,10 @@ const app = express();
 const PORT = Number(process.env.PORT) || 3000;
 
 app.get('/', (req,res) => {
-    res.status(200);
-    res.send('mycrab');
+    if (req.session && req.session.userId) { // 실제 세션에 저장하는 키 이름으로 맞추세요
+        return res.redirect('/board'); // 게시판 목록 경로에 맞게 수정
+    }
+    return res.redirect('/users/login'); // 로그인 페이지 경로에 맞게 수정
 });
 
 // 뷰 엔진 설정

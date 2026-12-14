@@ -83,7 +83,7 @@ router.route('/info')
     if (!userid || !name) {
         return res.status(401).send('로그인이 필요합니다.');
     }
-    return res.status(200).send(`사용자 정보: ${userid} / ${name}`);
+    return res.status(200).send(`사용자 아이디: ${userid} / 사용자 이름 : ${name}`);
 });
 
 
